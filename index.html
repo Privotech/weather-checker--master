@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <title>Weather Checker</title>
+</head>
+
+<body>
+    <style>
+
+    </style>
+
+    <div class="bg-gradient-to-br from-blue-100 to-blue-300 min-h-screen flex flex-col items-center justify-center">
+        <div class="bg-white rounded-xl shadow-lg p-8 w-full max-w-md">
+            <h1 class="text-3xl font-bold text-blue-700 mb-6 text-center">Weather Checker</h1>
+            <form id="weather-form" class="flex gap-2 mb-6">
+                <input id="city" type="text" placeholder="Enter city name"
+                    class="flex-1 px-4 py-2 border border-blue-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400" />
+                <button type="submit"
+                    class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">Check
+                    Weather</button>
+            </form>
+            <div id="weather-result" class="text-center text-lg text-gray-700"></div>
+        </div>
+    </div>
+
+    <script>
+        const apiKey = 'e5e331552a0ddfde6889ab082323344b';
+
+        document.getElementById('weather-form').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const city = document.getElementById('city').value.trim();
+            const weatherResult = document.getElementById('weather-result');
+            if (city === "") {
+                alert('Please enter a city name');
+                return;
+            }
+            const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}`;
+            fetch(url)
+                .then(response => response.json())
+                .then(result => {
+                    if (result.cod !== 200) {
+                        weatherResult.innerHTML = `<p class="text-red-600">Error: ${result.message}</p>`;
+                        return;
+                    }
+                    weatherResult.innerHTML = `
+                        <h2 class="text-xl font-semibold mb-2">${result.name}</h2>
+                        <p>🌡 Temperature: ${(result.main.temp - 273.15).toFixed(2)} °C</p>
+                        <p>🌥 Weather: ${result.weather[0].description}</p>
+                        <p>💧 Humidity: ${result.main.humidity}%</p>
+                        <p>🌬 Wind Speed: ${result.wind.speed} m/s</p>
+                        <p>👁 Visibility: ${result.visibility / 1000} km</p>
+                        <p>🧭 Pressure: ${result.main.pressure} hPa</p>
+                        <p>☁ Cloudiness: ${result.clouds.all}%</p>
+                        <p>🌅 Sunrise: ${new Date(result.sys.sunrise * 1000).toLocaleTimeString()}</p>
+                        <p>🌇 Sunset: ${new Date(result.sys.sunset * 1000).toLocaleTimeString()}</p>
+                    `;
+                })
+                .catch(err => {
+                    weatherResult.innerHTML = `<p class="text-red-600">Error fetching weather data for ${city}. Please try again.</p>`;
+                });
+        });
+    </script>
+</body>
+
+</html>
